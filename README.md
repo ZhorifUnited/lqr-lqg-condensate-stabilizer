@@ -1,2 +1,2 @@
 # lqr-lqg-condensate-stabilizer
-Python for LQR and LQG
+MATLAB for LQR and LQG
