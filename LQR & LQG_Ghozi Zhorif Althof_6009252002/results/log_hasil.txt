@@ -1,0 +1,80 @@
+=== 1. MODEL ===
+Titik operasi: Fs0 = 1.210 kg/s, Fg0 = 2.50 kg/s, FB0 = 7.50 kg/s
+A =
+   -0.0667         0         0         0
+    0.0308   -0.0009    0.0018         0
+         0    0.0033   -0.0342         0
+         0   -0.0001    0.0003         0
+
+B =
+    0.0016         0         0
+         0         0         0
+         0   -0.0017         0
+         0         0   -0.0001
+
+Bd =
+         0   -0.0028    0.0017    0.0008
+
+Pole open-loop: -0.06667  -0.03435  -0.00068  0.00000  
+Konstanta waktu: tauv = 15 s, tekanan = 29 s, termal = 1475 s (24.6 menit), level = integrator
+rank ctrb = 4, rank obsv = 4 (n = 4)
+rank [A B; C 0] = 7 (syarat aksi integral: 7)
+Gain statik (T,P baris 1-2; level = laju, integrator):
+    1.0927   -0.1322         0
+    0.1066   -0.0617         0
+
+
+=== 2. DESAIN LQR (LQI) ===
+Kx =
+   29.2379   20.2215    0.2976   -1.4149
+   -0.3074   -2.1203  -86.3891   -1.8263
+    0.1055    0.4307   -0.1319 -124.6351
+
+Kz =
+   -0.0833    0.0132    0.0037
+    0.0013    0.8331    0.0056
+    0.0009   -0.0142    0.3333
+
+||residu ARE|| = 1.75e-13
+Pole loop tertutup LQR: -0.00348+0.00000j  -0.00508+0.00371j  -0.00508-0.00371j  -0.00816+0.00000j  -0.01152+0.00000j  -0.10454+0.00000j  -0.16997+0.00000j  
+
+=== 3. DESAIN KALMAN (LQE) ===
+L =
+    0.0108    0.0118    0.0012
+    0.0234    0.0693   -0.0294
+    0.0012    0.0070    0.0040
+   -0.0001    0.0010    0.0114
+
+||residu Riccati filter|| = 4.31e-19
+Pole estimator A-LC: -0.05991+0.00000j  -0.03616+0.01436j  -0.03616-0.01436j  -0.01131+0.00000j  
+
+=== 4. BASELINE PI (SIMC) ===
+Kc = [4.286 -15.819 -13.851], tauI = [1260 29.3 2400] s
+
+=== 5. KESTABILAN ===
+LQR: max Re(pole) = -0.00348 | sigma_min(I+L) = 1.000 -> GM [0.50, Inf], PM >= 60.0 deg
+     GM per kanal (loop lain tertutup): k_min = [0.01 0.01 0.01], k_max = [100.00 100.00 100.00]
+LQG: max Re(pole) = -0.00348 | sigma_min(I+L) = 0.640 -> GM [0.61, 2.78], PM >= 37.3 deg
+     GM per kanal (loop lain tertutup): k_min = [0.01 0.01 0.01], k_max = [16.98 100.00 100.00]
+PI: max Re(pole) = -0.00077 | sigma_min(I+L) = 0.963 -> GM [0.51, 26.88], PM >= 57.6 deg
+     GM per kanal (loop lain tertutup): k_min = [0.01 0.01 0.01], k_max = [100.00 100.00 100.00]
+Prinsip separasi: max |selisih pole| = 6.16e-16
+
+=== 6. PERFORMANSI ===
+LQR
+  S1 setpoint T+2: OS = 1.34 %, tr = 6.6 mnt, ts(2%) = 10.3 mnt, IAE_T = 554, interaksi max |P| = 0.0014 bar, |L| = 0.0010 m, max|u| = [7.9 4.1 1.4] %
+  S2 feed +10%  : max|T| = 0.202, max|P| = 0.0083, max|L| = 0.0399, IAE = [78 1.2 19.3], max|u| = [4.3 1.0 7.1] %
+  S3 noise      : std y = [0.0140 0.0049 0.0010], std u = [3.85 1.70 1.26] %, RMSE estimasi [Fs T] = [0.0810 0.1505]
+LQG
+  S1 setpoint T+2: OS = 1.34 %, tr = 6.6 mnt, ts(2%) = 10.3 mnt, IAE_T = 554, interaksi max |P| = 0.0014 bar, |L| = 0.0010 m, max|u| = [7.9 4.1 1.4] %
+  S2 feed +10%  : max|T| = 0.265, max|P| = 0.0251, max|L| = 0.0802, IAE = [100 3.9 43.8], max|u| = [4.5 1.0 7.7] %
+  S3 noise      : std y = [0.0104 0.0020 0.0009], std u = [0.33 0.08 0.08] %, RMSE estimasi [Fs T] = [0.0036 0.0167]
+PI
+  S1 setpoint T+2: OS = 0.00 %, tr = 11.4 mnt, ts(2%) = 23.6 mnt, IAE_T = 681, interaksi max |P| = 0.0173 bar, |L| = 0.0673 m, max|u| = [8.6 4.0 1.5] %
+  S2 feed +10%  : max|T| = 0.555, max|P| = 0.0180, max|L| = 0.3537, IAE = [1098 4.4 1080.9], max|u| = [3.8 1.0 7.4] %
+  S3 noise      : std y = [0.0053 0.0023 0.0005], std u = [0.65 0.32 0.14] %, RMSE estimasi [Fs T] = [NaN NaN]
+
+=== 7. ROBUSTNESS (Monte Carlo, Halton, +-30%, 200 sampel) ===
+LQR: stabil 200/200 | max Re(pole) terburuk = -0.00301 | IAE_T median 559 [524 - 666] | OS_T maks 6.4 %
+LQG: stabil 200/200 | max Re(pole) terburuk = -0.00259 | IAE_T median 569 [496 - 733] | OS_T maks 10.1 %
+PI: stabil 200/200 | max Re(pole) terburuk = -0.00050 | IAE_T median 706 [463 - 1071] | OS_T maks 2.8 %
